@@ -23,3 +23,8 @@ class ArtistRepository:
     def create(self, artist):
         self._connection.execute('INSERT INTO artists (name, genre) VALUES (%s, %s)', [artist.name, artist.genre])
         return None
+    
+    def find(self, id):
+        rows = self._connection.execute('SELECT * from albums WHERE id = %s', [id])
+        row = rows[0]
+        return Artist(row["id"], row["name"], row["genre"])

@@ -4,7 +4,8 @@ from lib.database_connection import get_flask_database_connection
 from lib.album_repository import AlbumRepository
 from lib.album import Album
 from lib.artist_repository import ArtistRepository
-from lib.artist import *
+from lib.artist import Artist
+
 
 # Create a new Flask app
 app = Flask(__name__)
@@ -30,8 +31,18 @@ def post_albums():
 def get_albums():
     connection = get_flask_database_connection(app)
     repository = AlbumRepository(connection)
-    albums = repository.title_and_release()
-    return render_template('albums.html', albums=albums)
+    albums = repository.all()
+    return render_template('albums/albums_all.html', albums=albums)
+
+@app.route('/albums/<int:id>', methods=["GET"])
+def get_albums_by_id(id):
+    connection = get_flask_database_connection(app)
+    repository = AlbumRepository(connection)
+    artist_repository = ArtistRepository(connection)
+    album = repository.find(id)
+    art_id = album.artist_id
+    artist = artist_repository.find(art_id)
+    return render_template('albums/albums_find.html', album=album, artist=artist)
 
 @app.route('/artists', methods=["GET"])
 def get_artists():
